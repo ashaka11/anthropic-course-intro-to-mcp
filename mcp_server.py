@@ -16,7 +16,7 @@ docs = {
     name="read_doc_content",
     description="This tool reads the content of a document and return it as a string."
 )
-def read_doc_contents(
+def read_doc_content(
     doc: str = Field(description="Id of the document to read")
     )-> str:
     if doc in docs:
@@ -27,7 +27,7 @@ def read_doc_contents(
     name="edit_doc_content",
     description="Edit the document by replacing a string in the content with the new string"
 )
-def edit_doc_contents(
+def edit_doc_content(
     doc: str            = Field(description="Id of the document to edit"),
     old_content: str    = Field(description="Old content in the document to search and replace. Must march exactly, including whitespace"),
     new_content:str     = Field(description="String to replace the old content with")
