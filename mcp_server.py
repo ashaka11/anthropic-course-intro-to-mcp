@@ -1,4 +1,5 @@
 from mcp.server.fastmcp import FastMCP
+from mcp.server.fastmcp.prompts import base
 from pydantic import Field
 mcp = FastMCP("DocumentMCP", log_level="ERROR")
 
@@ -12,6 +13,7 @@ docs = {
     "spec.txt": "These specifications define the technical requirements for the equipment.",
 }
 
+# Tools
 @mcp.tool(
     name="read_doc_content",
     description="This tool reads the content of a document and return it as a string."
@@ -41,13 +43,13 @@ def edit_doc_content(
     except Exception as e:
         raise e    
 
+# Resources
 @mcp.resource(
     "docs://documents",
     mime_type="application/json"
 )
 def list_docs() -> list[str]:
     return list(docs.keys())
-
 
 @mcp.resource(
     "docs://documents/{doc_id}",
@@ -57,7 +59,23 @@ def fetch_doc(doc_id:str) -> str:
     if doc_id not in docs:
        raise ValueError(f"Doc with id {doc_id} not found")
     return docs[doc_id]
-# TODO: Write a prompt to rewrite a doc in markdown format
+
+# Prompts
+@mcp.prompt(
+    name="format",
+    description="Rewrites the content of the document in markdown format"
+)
+def format_document(
+    doc_id: str = Field(description="The document to format")
+) -> list[base.Message]:
+    prompt=f"""
+        The user wants to reformat {doc_id} to markdown.
+        Make sure to add appropriate titles, headers , line breaks etc as necessary.
+        Use the 'edit_doc_content' tool to edit the content of the document.
+        After the document has been edit, use the 'read_doc_content' tool to read the updated content.
+    """
+    
+    return [base.UserMessage(prompt)]
 # TODO: Write a prompt to summarize a doc
 
 
